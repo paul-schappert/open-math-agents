@@ -4,9 +4,7 @@ import Mathlib
 open OMA.S_oeis_a267599
 
 private def live (t : ℕ) (i : ℤ) : Prop :=
-    (t = 0 ∧ (i = 0)) ∨
-    (1 ≤ t ∧ t % 2 = 0 ∧ ((-(t : ℤ) ≤ i ∧ i ≤ t ∧ (((i + (t : ℤ)) % 2 = 1 ∧ ¬(i = (t : ℤ) - 1 ∨ i = (t : ℤ))) ∨ (¬((i + (t : ℤ)) % 2 = 1) ∧ (i = (t : ℤ) - 1 ∨ i = (t : ℤ))))) ∨ ((i < -(t : ℤ) ∨ (t : ℤ) < i)))) ∨
-    (1 ≤ t ∧ t % 2 = 1 ∧ ((-(t : ℤ) ≤ i ∧ i ≤ t ∧ (((i + (t : ℤ)) % 2 = 1 ∧ ¬(i = (t : ℤ) - 1 ∨ i = (t : ℤ))) ∨ (¬((i + (t : ℤ)) % 2 = 1) ∧ (i = (t : ℤ) - 1 ∨ i = (t : ℤ))))) ∨ ((i < -(t : ℤ) ∨ (t : ℤ) < i))))
+  (t = 0 ∧ i = 0) ∨ (1 ≤ t ∧ ((-(t : ℤ) ≤ i ∧ i ≤ t ∧ ((i + t) % 2 = 1 ↔ ¬(i = t - 1 ∨ i = t))) ∨ i < -t ∨ t < i))
 
 private lemma table (l c r : Bool) :
     eca 177 l c r = true ↔ (c = false ∧ r = false) ∨ (l = true ∧ r = true) := by
@@ -68,7 +66,7 @@ private lemma wsumg (n : ℕ) (f g : ℕ → ℤ) (E : Finset ℕ)
   ring
 
 private lemma cc (t : ℕ) (ht : 1 ≤ t) :
-    ((99 : ℤ) * (10 : ℤ) ^ 0) * (a t : ℤ) = ((10 : ℤ) ^ (2 * t + 1 + 0) - (10 : ℤ) ^ (1 + 0)) - (99 : ℤ) * (10 : ℤ) ^ 1 + (99 : ℤ) * (10 : ℤ) ^ 0 := by
+    99 * (a t : ℤ) = 10 ^ (2 * t + 1) - 10 - 990 + 99 := by
   have key := wsumg (2 * t + 1) (fun k => if state t ((k : ℤ) - t) then (10 : ℤ) ^ (2 * t - k) else 0)
     (fun k => if k % 2 = 1 then (10 : ℤ) ^ (2 * t - k) else 0) ({2 * t - 1, 2 * t + 0} : Finset ℕ)
     (by intro k hk; simp at hk ⊢ <;> omega)
@@ -89,13 +87,9 @@ private lemma cc (t : ℕ) (ht : 1 ≤ t) :
     rw [state_iff]; unfold live; push_cast <;> omega
   have p1 : (2 * t + 0) % 2 = 0 := by omega
   simp only [h0, p0, h1, p1, if_true, if_false, Bool.false_eq_true, ↓reduceIte, Nat.reduceEqDiff] at key
-  have q0 : (10 : ℤ) ^ 0 * (10 : ℤ) ^ (2 * t - (2 * t - 1)) = (10 : ℤ) ^ 1 := by
-    rw [← pow_add]; congr 1; omega
-  have q1 : (10 : ℤ) ^ 0 * (10 : ℤ) ^ (2 * t - (2 * t + 0)) = (10 : ℤ) ^ 0 := by
-    rw [← pow_add]; congr 1; omega
-  have g := geo2_1 t
+  simp only [show 2 * t - (2 * t - 1) = 1 by omega, show 2 * t - (2 * t + 0) = 0 by omega, pow_zero, pow_one] at key
   rw [aval]
-  linear_combination ((99 : ℤ) * (10 : ℤ) ^ 0) * key + (10 : ℤ) ^ 0 * g + (-99 : ℤ) * q0 + (99 : ℤ) * q1
+  linear_combination 99 * key + geo2_1 t
 
 private lemma v0 : a 0 = 1 := by decide
 
